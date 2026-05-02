@@ -1,0 +1,180 @@
+# ==============================
+# 🚀 DEV PROFILE
+# ==============================
+
+[[ -n "$DEV_PROFILE_LOADED" ]] && return
+export DEV_PROFILE_LOADED=1
+
+# ==============================
+# 🎨 COLORES (macOS safe)
+# ==============================
+RESET="\[\033[0m\]"
+BOLD="\[\033[1m\]"
+
+FG_GREEN="\[\033[38;5;114m\]"
+FG_BLUE="\[\033[38;5;110m\]"
+FG_PURPLE="\[\033[38;5;141m\]"
+FG_YELLOW="\[\033[38;5;180m\]"
+FG_RED="\[\033[38;5;203m\]"
+FG_GRAY="\[\033[38;5;245m\]"
+
+# ==============================
+# 🕒 HORA
+# ==============================
+parse_time() {
+  date +"%H:%M:%S"
+}
+
+# ==============================
+# 🌍 ENTORNO
+# ==============================
+if [[ -z "$DEV_ENV" ]]; then
+  export DEV_ENV="PERSONAL"
+fi
+
+parse_env() {
+  echo "[$DEV_ENV]"
+}
+
+# ==============================
+# 🧠 ASCII BANNER
+# ==============================
+show_env_banner() {
+  case "$DEV_ENV" in
+    WORK)
+      echo -e "\033[38;5;203m"
+      cat << 'EOF'
+██╗    ██╗ ██████╗ ██████╗ ██╗  ██╗
+██║    ██║██╔═══██╗██╔══██╗██║ ██╔╝
+██║ █╗ ██║██║   ██║██████╔╝█████╔╝
+██║███╗██║██║   ██║██╔══██╗██╔═██╗
+╚███╔███╔╝╚██████╔╝██║  ██║██║  ██╗
+ ╚══╝╚══╝  ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝
+WORK ENVIRONMENT
+EOF
+      echo -e "\033[0m"
+      ;;
+    PERSONAL)
+      echo -e "\033[38;5;114m"
+      cat << 'EOF'
+██████╗ ███████╗██████╗ ███████╗ ██████╗ ███╗   ██╗ █████╗ ██╗     
+██╔══██╗██╔════╝██╔══██╗██╔════╝██╔═══██╗████╗  ██║██╔══██╗██║     
+██████╔╝█████╗  ██████╔╝███████╗██║   ██║██╔██╗ ██║███████║██║     
+██╔═══╝ ██╔══╝  ██╔══██╗╚════██║██║   ██║██║╚██╗██║██╔══██║██║     
+██║     ███████╗██║  ██║███████║╚██████╔╝██║ ╚████║██║  ██║███████╗
+╚═╝     ╚══════╝╚═╝  ╚═╝╚══════╝ ╚═════╝ ╚═╝  ╚═══╝╚═╝  ╚═╝╚══════╝
+PERSONAL ENVIRONMENT
+EOF
+      echo -e "\033[0m"
+      ;;
+    *)
+      echo "UNKNOWN ENV"
+      ;;
+  esac
+}
+
+# Mostrar banner solo 1 vez
+if [[ $- == *i* ]] && [[ -z "$ENV_BANNER_SHOWN" ]]; then
+  export ENV_BANNER_SHOWN=1
+  echo ""
+  show_env_banner
+  echo ""
+fi
+
+# ==============================
+# 🌿 GIT BRANCH
+# ==============================
+parse_git_branch() {
+  git branch 2>/dev/null | grep '*' | sed 's/* //'
+}
+
+# ==============================
+# 👑 ROOT DETECTION
+# ==============================
+is_root() {
+  [[ "$EUID" -eq 0 ]]
+}
+
+# ==============================
+# 💡 PROMPT
+# ==============================
+if is_root; then
+  USER_COLOR="${FG_RED}"
+  PROMPT_SYMBOL="#"
+else
+  USER_COLOR="${FG_GREEN}"
+  PROMPT_SYMBOL="$"
+fi
+
+PS1="${FG_GRAY}\$(parse_time)${RESET} \
+${USER_COLOR}\u${RESET}@${FG_BLUE}\h${RESET} \
+${FG_PURPLE}\w${RESET} \
+${FG_YELLOW}\$(parse_env)${RESET} \
+${FG_RED}\$(parse_git_branch)${RESET}\n${PROMPT_SYMBOL} "
+
+# ==============================
+# 📁 LS (macOS BSD compatible)
+# ==============================
+if command -v gls >/dev/null 2>&1; then
+  alias ls='gls --color=auto'
+  alias ll='gls -lah --color=auto'
+else
+  alias ls='ls -G'
+  alias ll='ls -lahG'
+fi
+
+alias la='ls -A'
+alias l='ls -CF'
+
+# ==============================
+# 🚀 NAVEGACIÓN
+# ==============================
+shopt -s autocd 2>/dev/null
+shopt -s cdspell 2>/dev/null
+shopt -s dirspell 2>/dev/null
+
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+
+# ==============================
+# 🔍 BÚSQUEDA
+# ==============================
+alias f='find . -name'
+
+# ==============================
+# ⚡ UTILIDADES
+# ==============================
+alias c='clear'
+alias h='history'
+alias j='jobs -l'
+
+# ==============================
+# 🐳 DOCKER
+# ==============================
+alias dps='docker ps'
+alias dcu='docker-compose up'
+alias dcd='docker-compose down'
+
+# ==============================
+# 🌿 GIT
+# ==============================
+alias gs='git status'
+alias ga='git add .'
+alias gc='git commit -m'
+alias gp='git push'
+alias gl='git log --oneline --graph --decorate'
+
+# ==============================
+# 🧠 HISTORIAL
+# ==============================
+HISTSIZE=10000
+HISTFILESIZE=20000
+HISTCONTROL=ignoredups:erasedups
+shopt -s histappend 2>/dev/null
+
+# ==============================
+# 🍎 MAC COMPATIBILITY
+# ==============================
+export CLICOLOR=1
+export LSCOLORS=GxFxCxDxBxegedabagaced
